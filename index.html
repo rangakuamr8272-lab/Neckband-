@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAKPOWER — Sound Redefined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold2: #f0d080;
+    --dark: #050810;
+    --dark2: #0a0e1a;
+    --blue: #0d1b35;
+    --accent: #00d4ff;
+    --accent2: #0066ff;
+    --glow: rgba(0,212,255,0.4);
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+  }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--dark);
+    color: #fff;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed; width: 12px; height: 12px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed; width: 40px; height: 40px;
+    border: 1px solid rgba(0,212,255,0.5);
+    border-radius: 50%; pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.15s ease;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 20px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(5,8,16,0.3);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid var(--glass-border);
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(5,8,16,0.85);
+    padding: 14px 60px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.5), 0 1px 0 rgba(0,212,255,0.15);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem; font-weight: 900;
+    letter-spacing: 0.3em; color: #fff;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-logo::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.6); text-decoration: none;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
+    text-transform: uppercase; position: relative; padding: 4px 0;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--accent);
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    padding: 10px 28px; border: 1px solid var(--accent);
+    color: var(--accent); font-family: 'Orbitron', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; cursor: none;
+    background: transparent; text-transform: uppercase;
+    position: relative; overflow: hidden; transition: color 0.4s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .nav-cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--accent); transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .nav-cta:hover { color: #000; }
+  .nav-cta:hover::before { transform: translateX(0); }
+  .nav-cta span { position: relative; z-index: 1; }
+
+  /* PAGE SECTIONS */
+  .page {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ===== PAGE 1: HERO ===== */
+  #hero {
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 60% 50%, #0d1b35 0%, #050810 70%);
+    position: relative;
+  }
+
+  /* Animated BG grid */
+  #hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  /* Orb glow */
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: orbPulse 4s ease-in-out infinite alternate;
+  }
+  .hero-orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,102,255,0.25) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+  .hero-orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,212,255,0.15) 0%, transparent 70%);
+    bottom: 0; left: 10%;
+    animation-delay: -2s;
+  }
+  @keyframes orbPulse {
+    from { opacity: 0.6; transform: scale(1); }
+    to { opacity: 1; transform: scale(1.1); }
+  }
+
+  .hero-content {
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: 60px;
+    max-width: 1300px; width: 100%;
+    padding: 120px 60px 80px;
+    position: relative; z-index: 2;
+  }
+
+  .hero-text { position: relative; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+  .hero-tag::before {
+    content: ''; width: 30px; height: 1px; background: var(--accent);
+  }
+
+  .hero-h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(4rem, 8vw, 7.5rem);
+    line-height: 0.9; color: #fff;
+    letter-spacing: 0.02em;
+    opacity: 0; animation: fadeUp 0.8s 0.4s ease forwards;
+  }
+  .hero-h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--gold) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+  }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 1rem; font-weight: 300; letter-spacing: 0.05em;
+    color: rgba(255,255,255,0.5); line-height: 1.8; max-width: 420px;
+    opacity: 0; animation: fadeUp 0.8s 0.6s ease forwards;
+  }
+
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 40px;
+    opacity: 0; animation: fadeUp 0.8s 0.8s ease forwards;
+  }
+  .stat-item { text-align: left; }
+  .stat-num {
+    font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 900;
+    color: #fff; line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-size: 0.65rem; letter-spacing: 0.2em; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; margin-top: 4px;
+  }
+
+  .hero-btns {
+    display: flex; gap: 16px; margin-top: 44px;
+    opacity: 0; animation: fadeUp 0.8s 1s ease forwards;
+  }
+  .btn-primary {
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff; font-family: 'Orbitron', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; cursor: none;
+    border: none; text-transform: uppercase; font-weight: 700;
+    position: relative; overflow: hidden;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 0 30px rgba(0,102,255,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(0,212,255,0.6);
+  }
+  .btn-secondary {
+    padding: 14px 36px; background: transparent;
+    border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7);
+    font-family: 'Orbitron', monospace; font-size: 0.7rem;
+    letter-spacing: 0.15em; cursor: none; text-transform: uppercase;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent); color: var(--accent);
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 3D PRODUCT STAGE */
+  .hero-product-stage {
+    position: relative; display: flex;
+    align-items: center; justify-content: center;
+    height: 600px;
+  }
+
+  .product-platform {
+    position: relative; width: 500px; height: 500px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Rotating rings */
+  .ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid;
+    animation: ringRotate linear infinite;
+  }
+  .ring-1 {
+    width: 440px; height: 440px;
+    border-color: rgba(0,212,255,0.15);
+    animation-duration: 20s;
+    box-shadow: 0 0 20px rgba(0,212,255,0.05) inset;
+  }
+  .ring-2 {
+    width: 380px; height: 380px;
+    border-color: rgba(0,102,255,0.2);
+    animation-duration: 15s;
+    animation-direction: reverse;
+  }
+  .ring-3 {
+    width: 500px; height: 500px;
+    border-color: rgba(201,168,76,0.1);
+    animation-duration: 30s;
+  }
+  @keyframes ringRotate {
+    from { transform: rotate(0deg) rotateX(75deg); }
+    to { transform: rotate(360deg) rotateX(75deg); }
+  }
+
+  /* Dot markers on rings */
+  .ring-dot {
+    position: absolute; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent);
+    top: 50%; left: 50%;
+  }
+
+  /* Main product image */
+  .product-img-wrap {
+    position: relative; z-index: 5;
+    filter: drop-shadow(0 20px 60px rgba(0,0,0,0.8))
+            drop-shadow(0 0 40px rgba(0,102,255,0.3))
+            drop-shadow(0 0 80px rgba(0,212,255,0.15));
+    animation: productFloat 5s ease-in-out infinite;
+    cursor: grab;
+    user-select: none;
+    transition: filter 0.3s;
+  }
+  .product-img-wrap:active { cursor: grabbing; }
+  .product-img-wrap img {
+    width: 420px; max-width: 90vw;
+    pointer-events: none;
+  }
+  @keyframes productFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-12px) rotate(1deg); }
+    66% { transform: translateY(-6px) rotate(-0.5deg); }
+  }
+
+  /* Reflection ground */
+  .ground-reflect {
+    position: absolute; bottom: -20px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 30px;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.3) 0%, transparent 70%);
+    filter: blur(10px);
+    animation: productFloat 5s ease-in-out infinite;
+  }
+
+  /* Scan line */
+  .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+    animation: scan 3s ease-in-out infinite;
+  }
+  @keyframes scan {
+    0% { top: 10%; opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { top: 90%; opacity: 0; }
+  }
+
+  /* Tech labels */
+  .tech-label {
+    position: absolute; font-size: 0.6rem;
+    font-family: 'Orbitron', monospace; letter-spacing: 0.1em;
+    color: var(--accent); text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tech-label::before {
+    content: ''; width: 20px; height: 1px; background: var(--accent);
+  }
+  .tech-label.right { flex-direction: row-reverse; }
+  .tech-label.right::before { transform: scaleX(-1); }
+  .tl-1 { top: 15%; left: -60px; }
+  .tl-2 { top: 35%; left: -80px; }
+  .tl-3 { top: 15%; right: -80px; }
+  .tl-4 { bottom: 30%; right: -70px; }
+
+  /* Scroll indicator */
+  .scroll-ind {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.3); text-transform: uppercase;
+    animation: fadeUp 1s 1.4s ease forwards; opacity: 0;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ===== PAGE 2: FEATURES ===== */
+  #features {
+    background: linear-gradient(180deg, #050810 0%, #080d1a 50%, #050810 100%);
+    padding: 120px 60px;
+  }
+
+  .section-header {
+    text-align: center; margin-bottom: 80px;
+    position: relative;
+  }
+  .section-tag {
+    font-size: 0.65rem; letter-spacing: 0.4em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 16px; display: block;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 0.95; letter-spacing: 0.02em;
+  }
+  .section-title .gradient-text {
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section-line {
+    width: 80px; height: 2px; margin: 24px auto 0;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  /* Features grid */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px; max-width: 1300px; margin: 0 auto;
+  }
+
+  .feat-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    padding: 40px 32px;
+    position: relative; overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1),
+                border-color 0.4s, box-shadow 0.4s;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .feat-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,255,0.06) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .feat-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    transform: scaleX(0); transition: transform 0.4s;
+  }
+  .feat-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(0,212,255,0.3);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,212,255,0.1);
+  }
+  .feat-card:hover::before { opacity: 1; }
+  .feat-card:hover::after { transform: scaleX(1); }
+
+  /* Large feature card */
+  .feat-card.large {
+    grid-column: span 2;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+  }
+
+  .feat-icon {
+    width: 56px; height: 56px; margin-bottom: 24px;
+    position: relative;
+  }
+  .feat-icon-inner {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, rgba(0,102,255,0.3), rgba(0,212,255,0.1));
+    border: 1px solid rgba(0,212,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .feat-card:hover .feat-icon-inner {
+    background: linear-gradient(135deg, rgba(0,102,255,0.5), rgba(0,212,255,0.2));
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  .feat-num {
+    position: absolute; top: -8px; right: -8px;
+    font-family: 'Orbitron', monospace; font-size: 0.6rem;
+    color: var(--accent); font-weight: 900;
+  }
+
+  .feat-title {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 1.2rem; letter-spacing: 0.05em;
+    text-transform: uppercase; color: #fff; margin-bottom: 12px;
+  }
+  .feat-desc {
+    font-size: 0.85rem; color: rgba(255,255,255,0.4);
+    line-height: 1.7; font-weight: 300;
+  }
+
+  .feat-badge {
+    display: inline-block; margin-top: 16px;
+    padding: 4px 12px; font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.25);
+    color: var(--accent);
+  }
+
+  /* Spec bar */
+  .spec-bar-wrap { margin-top: 16px; }
+  .spec-bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.7rem; color: rgba(255,255,255,0.5);
+    margin-bottom: 6px; letter-spacing: 0.05em;
+  }
+  .spec-bar {
+    height: 3px; background: rgba(255,255,255,0.08);
+    border-radius: 2px; overflow: hidden;
+  }
+  .spec-bar-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .spec-bar-fill.animated { transform: scaleX(1); }
+
+  /* ===== PAGE 3: SOUND WAVE / EXPERIENCE ===== */
+  #experience {
+    background: #050810;
+    padding: 120px 60px;
+    position: relative;
+  }
+
+  #experience::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(0,102,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .experience-layout {
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+
+  /* Sound Visualizer */
+  .sound-stage {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 32px;
+  }
+
+  .visualizer-wrap {
+    position: relative;
+    width: 100%; background: rgba(0,5,15,0.8);
+    border: 1px solid rgba(0,212,255,0.1);
+    padding: 40px 24px 24px;
+    overflow: hidden;
+  }
+  .visualizer-wrap::before {
+    content: 'LIVE AUDIO'; position: absolute; top: 12px; left: 16px;
+    font-family: 'Orbitron', monospace; font-size: 0.55rem;
+    letter-spacing: 0.3em; color: var(--accent); opacity: 0.6;
+  }
+  .visualizer-wrap::after {
+    content: ''; position: absolute; top: 12px; right: 16px;
+    width: 6px; height: 6px; background: #00ff88;
+    border-radius: 50%; box-shadow: 0 0 6px #00ff88;
+    animation: blink 1.5s ease infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  #waveCanvas {
+    width: 100%; height: 120px; display: block;
+  }
+
+  .freq-bars {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 3px; height: 80px; width: 100%;
+  }
+  .freq-bar {
+    width: 6px; background: linear-gradient(180deg, var(--accent), var(--accent2));
+    border-radius: 3px 3px 0 0;
+    animation: freqAnim ease-in-out infinite alternate;
+    box-shadow: 0 0 6px rgba(0,212,255,0.4);
+  }
+
+  .track-info {
+    width: 100%; padding: 20px 24px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    display: flex; align-items: center; gap: 20px;
+  }
+  .track-art {
+    width: 48px; height: 48px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    animation: spinSlow 8s linear infinite;
+  }
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .track-details { flex: 1; }
+  .track-name {
+    font-weight: 700; font-size: 0.9rem; letter-spacing: 0.05em; margin-bottom: 4px;
+  }
+  .track-artist { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+  .track-progress {
+    width: 100%; height: 2px; background: rgba(255,255,255,0.1); margin-top: 10px;
+    border-radius: 1px; overflow: hidden;
+  }
+  .track-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent));
+    animation: progressPlay 12s linear infinite;
+  }
+  @keyframes progressPlay {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* Sound specs panel */
+  .sound-panel {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%;
+  }
+  .sound-spec {
+    padding: 16px 20px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    text-align: center; position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .sound-spec:hover {
+    border-color: rgba(0,212,255,0.3); transform: scale(1.03);
+  }
+  .sound-spec-val {
+    font-family: 'Orbitron', monospace; font-size: 1.4rem;
+    font-weight: 900; color: var(--accent);
+  }
+  .sound-spec-label {
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.4); text-transform: uppercase; margin-top: 4px;
+  }
+
+  /* Experience text side */
+  .exp-text { position: relative; }
+  .exp-tagline {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2.5rem, 4vw, 4.5rem);
+    line-height: 0.95; margin-bottom: 32px;
+  }
+  .exp-features { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .exp-feat {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px; background: var(--glass); border: 1px solid var(--glass-border);
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .exp-feat::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--accent); transform: scaleY(0);
+    transition: transform 0.4s; transform-origin: bottom;
+  }
+  .exp-feat:hover {
+    border-color: rgba(0,212,255,0.25); transform: translateX(6px);
+    box-shadow: -4px 0 20px rgba(0,212,255,0.1);
+  }
+  .exp-feat:hover::before { transform: scaleY(1); }
+  .exp-feat-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .exp-feat-title { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .exp-feat-desc { font-size: 0.8rem; color: rgba(255,255,255,0.4); line-height: 1.6; }
+
+  /* ===== PAGE 4: BUY / CTA ===== */
+  #buy {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #050810 0%, #060b18 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 120px 60px 80px;
+    position: relative; overflow: hidden;
+  }
+
+  #buy::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(0,102,255,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 50%, rgba(0,212,255,0.08) 0%, transparent 50%);
+  }
+
+  .buy-content {
+    max-width: 1300px; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    position: relative; z-index: 2;
+  }
+
+  /* Product card */
+  .product-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(30px);
+    padding: 48px;
+    position: relative; overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+  }
+  .product-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), transparent 50%, rgba(0,102,255,0.05));
+  }
+
+  .product-card-img {
+    display: flex; justify-content: center; margin-bottom: 32px;
+    filter: drop-shadow(0 10px 40px rgba(0,0,0,0.6)) drop-shadow(0 0 30px rgba(0,102,255,0.25));
+    animation: productFloat 5s ease-in-out infinite;
+  }
+  .product-card-img img { width: 280px; }
+
+  .product-name {
+    font-family: 'Orbitron', monospace; font-size: 0.75rem;
+    letter-spacing: 0.3em; color: var(--accent); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .product-full-name {
+    font-family: 'Bebas Neue', cursive; font-size: 2.5rem;
+    letter-spacing: 0.05em; line-height: 1; margin-bottom: 20px;
+  }
+
+  .color-options { display: flex; gap: 12px; margin-bottom: 28px; }
+  .color-dot {
+    width: 24px; height: 24px; border-radius: 50%; cursor: none;
+    border: 2px solid transparent; transition: all 0.3s; position: relative;
+  }
+  .color-dot.active { border-color: #fff; transform: scale(1.2); }
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.c1 { background: #1a1a1a; box-shadow: 0 0 0 1px rgba(255,255,255,0.2); }
+  .color-dot.c2 { background: linear-gradient(135deg, #1a2a3a, #2a1a2a); box-shadow: 0 0 0 1px rgba(0,212,255,0.3); }
+  .color-dot.c3 { background: linear-gradient(135deg, #2a1a00, #3a2a00); box-shadow: 0 0 0 1px rgba(201,168,76,0.4); }
+
+  .price-wrap { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; }
+  .price-main {
+    font-family: 'Orbitron', monospace; font-size: 2.4rem; font-weight: 900;
+    background: linear-gradient(135deg, #fff, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .price-old {
+    font-size: 1rem; color: rgba(255,255,255,0.25);
+    text-decoration: line-through;
+  }
+  .price-badge {
+    padding: 4px 10px; background: rgba(0,255,100,0.15); border: 1px solid rgba(0,255,100,0.3);
+    color: #00ff88; font-size: 0.65rem; letter-spacing: 0.15em; font-weight: 600;
+  }
+
+  .buy-btn {
+    width: 100%; padding: 18px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none; color: #fff; font-family: 'Orbitron', monospace;
+    font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: none; font-weight: 700; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s; margin-bottom: 12px;
+    box-shadow: 0 0 40px rgba(0,102,255,0.3);
+  }
+  .buy-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .buy-btn:hover { transform: translateY(-2px); box-shadow: 0 0 60px rgba(0,212,255,0.5); }
+  .buy-btn:hover::before { opacity: 1; }
+
+  .wishlist-btn {
+    width: 100%; padding: 16px;
+    background: transparent; border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.5); font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: none; font-weight: 600;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .wishlist-btn:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+
+  /* Buy info side */
+  .buy-info { display: flex; flex-direction: column; gap: 32px; }
+  .buy-headline {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 5vw, 5rem);
+    line-height: 0.9; letter-spacing: 0.02em;
+  }
+  .buy-headline .accent { color: var(--accent); }
+
+  .guarantee-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .guarantee-item {
+    padding: 20px; background: var(--glass); border: 1px solid var(--glass-border);
+    display: flex; align-items: flex-start; gap: 12px;
+    transition: border-color 0.3s;
+  }
+  .guarantee-item:hover { border-color: rgba(0,212,255,0.2); }
+  .g-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .g-title { font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .g-desc { font-size: 0.72rem; color: rgba(255,255,255,0.35); line-height: 1.5; }
+
+  /* Review stars */
+  .reviews-mini {
+    padding: 24px; background: var(--glass); border: 1px solid var(--glass-border);
+    display: flex; align-items: center; gap: 20px;
+  }
+  .stars { font-size: 1rem; color: var(--gold); letter-spacing: 2px; }
+  .review-count { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+  .review-quote {
+    font-size: 0.8rem; color: rgba(255,255,255,0.6);
+    font-style: italic; line-height: 1.5;
+    border-left: 2px solid var(--accent); padding-left: 16px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: #030508;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Orbitron', monospace; font-size: 1.2rem; font-weight: 900;
+    letter-spacing: 0.3em;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy {
+    font-size: 0.7rem; color: rgba(255,255,255,0.2);
+    letter-spacing: 0.15em;
+  }
+  .footer-links { display: flex; gap: 32px; }
+  .footer-links a {
+    font-size: 0.7rem; color: rgba(255,255,255,0.3);
+    text-decoration: none; letter-spacing: 0.1em;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .hero-content { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+    .hero-product-stage { height: 380px; order: -1; }
+    .product-img-wrap img { width: 300px; }
+    .ring-1 { width: 320px; height: 320px; }
+    .ring-2 { width: 280px; height: 280px; }
+    .ring-3 { width: 360px; height: 360px; }
+    .tl-1, .tl-2, .tl-3, .tl-4 { display: none; }
+    #features { padding: 80px 24px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feat-card.large { grid-column: span 1; grid-template-columns: 1fr; }
+    #experience { padding: 80px 24px; }
+    .experience-layout { grid-template-columns: 1fr; gap: 48px; }
+    #buy { padding: 80px 24px; }
+    .buy-content { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 24px; text-align: center; padding: 40px 24px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">MAK<span>POWER</span></div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#buy">Buy Now</a></li>
+  </ul>
+  <button class="nav-cta"><span>Get Yours →</span></button>
+</nav>
+
+<!-- ===================== PAGE 1: HERO ===================== -->
+<section class="page" id="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-tag">Next-Gen Audio</div>
+      <h1 class="hero-h1">
+        SOUND<br>
+        <em>BEYOND</em><br>
+        LIMITS
+      </h1>
+      <p class="hero-sub">
+        Premium neckband engineered for audiophiles. Dual dynamic drivers, 
+        active noise cancellation, and 24-hour battery life.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">24H</div>
+          <div class="stat-label">Battery</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">40M</div>
+          <div class="stat-label">Range</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">10M</div>
+          <div class="stat-label">Fast Charge</div>
+        </div>
+      </div>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.getElementById('buy').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+        <button class="btn-secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Explore ↓</button>
+      </div>
+    </div>
+
+    <div class="hero-product-stage">
+      <div class="product-platform">
+        <div class="ring ring-1"><div class="ring-dot" style="transform:translate(-50%,-50%) rotate(45deg) translateX(220px)"></div></div>
+        <div class="ring ring-2"><div class="ring-dot" style="transform:translate(-50%,-50%) rotate(120deg) translateX(190px); background:#fff;box-shadow:0 0 8px #fff;"></div></div>
+        <div class="ring ring-3"><div class="ring-dot" style="transform:translate(-50%,-50%) rotate(220deg) translateX(250px); background:var(--gold);box-shadow:0 0 10px var(--gold);"></div></div>
+
+        <div class="scan-line"></div>
+
+        <div class="tech-label tl-1">Dual Driver</div>
+        <div class="tech-label tl-2">ANC Active</div>
+        <div class="tech-label right tl-3">Bluetooth 5.3</div>
+        <div class="tech-label right tl-4">HiFi Codec</div>
+
+        <div class="product-img-wrap" id="productHero">
+          <img src="/mnt/user-data/uploads/1000018087.webp" alt="MAKPOWER Neckband">
+        </div>
+        <div class="ground-reflect"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-ind">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===================== PAGE 2: FEATURES ===================== -->
+<section class="page" id="features">
+  <div class="section-header reveal">
+    <span class="section-tag">Engineering Excellence</span>
+    <h2 class="section-title">BUILT FOR <span class="gradient-text">PERFECTION</span></h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="features-grid">
+    <!-- Large card -->
+    <div class="feat-card large reveal">
+      <div>
+        <div class="feat-icon">
+          <div class="feat-icon-inner">🎧</div>
+          <span class="feat-num">01</span>
+        </div>
+        <div class="feat-title">Dual Dynamic Drivers</div>
+        <div class="feat-desc">
+          Twin 9.2mm titanium-coated drivers deliver rich bass, crystal-clear mids,
+          and airy highs. Experience every layer of your music like never before.
+        </div>
+        <div class="feat-badge">Hi-Res Certified</div>
+
+        <div class="spec-bar-wrap" style="margin-top:20px">
+          <div class="spec-bar-label"><span>Bass Response</span><span>94%</span></div>
+          <div class="spec-bar"><div class="spec-bar-fill" data-width="0.94"></div></div>
+        </div>
+        <div class="spec-bar-wrap" style="margin-top:10px">
+          <div class="spec-bar-label"><span>Treble Clarity</span><span>89%</span></div>
+          <div class="spec-bar"><div class="spec-bar-fill" data-width="0.89"></div></div>
+        </div>
+        <div class="spec-bar-wrap" style="margin-top:10px">
+          <div class="spec-bar-label"><span>Soundstage Width</span><span>96%</span></div>
+          <div class="spec-bar"><div class="spec-bar-fill" data-width="0.96"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center">
+        <img src="/mnt/user-data/uploads/1000018087.webp" alt="Product" style="width:260px;filter:drop-shadow(0 10px 40px rgba(0,0,0,0.7)) drop-shadow(0 0 30px rgba(0,102,255,0.3));animation:productFloat 5s ease-in-out infinite;">
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon">
+        <div class="feat-icon-inner">⚡</div>
+        <span class="feat-num">02</span>
+      </div>
+      <div class="feat-title">10-Min Miracle Charge</div>
+      <div class="feat-desc">10 minutes of charge delivers 3 hours of playback. Never miss a beat with our breakthrough fast-charge technology.</div>
+      <div class="feat-badge">Type-C Fast Charge</div>
+      <div class="spec-bar-wrap" style="margin-top:20px">
+        <div class="spec-bar-label"><span>Battery Life</span><span>24 hrs</span></div>
+        <div class="spec-bar"><div class="spec-bar-fill" data-width="0.88"></div></div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon">
+        <div class="feat-icon-inner">📶</div>
+        <span class="feat-num">03</span>
+      </div>
+      <div class="feat-title">Bluetooth 5.3 Pro</div>
+      <div class="feat-desc">Ultra-stable connection up to 40 meters. Zero-lag audio sync, multi-device pairing, and industry-leading codec support.</div>
+      <div class="feat-badge">40M Range</div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon">
+        <div class="feat-icon-inner">🔇</div>
+        <span class="feat-num">04</span>
+      </div>
+      <div class="feat-title">Active Noise Cancel</div>
+      <div class="feat-desc">Advanced hybrid ANC system blocks up to -38dB of ambient noise. Four microphones ensure crystal-clear calls anywhere.</div>
+      <div class="feat-badge">-38dB ANC</div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon">
+        <div class="feat-icon-inner">🌊</div>
+        <span class="feat-num">05</span>
+      </div>
+      <div class="feat-title">IPX5 Waterproof</div>
+      <div class="feat-desc">Sweat, rain, or splash — nothing stops your music. Built with aerospace-grade waterproofing for all-day wear in any condition.</div>
+      <div class="feat-badge">IPX5 Rated</div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="feat-card reveal reveal-delay-3">
+      <div class="feat-icon">
+        <div class="feat-icon-inner">💎</div>
+        <span class="feat-num">06</span>
+      </div>
+      <div class="feat-title">Premium Build</div>
+      <div class="feat-desc">Aircraft-grade aluminum alloy frame with premium silicone neck band. Weighs just 38g for unmatched all-day comfort.</div>
+      <div class="feat-badge">38g Ultralight</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE 3: EXPERIENCE ===================== -->
+<section class="page" id="experience">
+  <div class="experience-layout">
+    <div class="sound-stage reveal">
+      <div class="section-header" style="text-align:left;margin-bottom:32px">
+        <span class="section-tag">Live Audio Engine</span>
+        <h2 class="section-title" style="font-size:clamp(2.5rem,4vw,4rem)">HEAR THE <span class="gradient-text">DIFFERENCE</span></h2>
+      </div>
+
+      <div class="visualizer-wrap">
+        <canvas id="waveCanvas"></canvas>
+        <div class="freq-bars" id="freqBars"></div>
+      </div>
+
+      <div class="track-info">
+        <div class="track-art">🎵</div>
+        <div class="track-details">
+          <div class="track-name">Midnight Resonance</div>
+          <div class="track-artist">MAKPOWER Audio Demo • 320kbps FLAC</div>
+          <div class="track-progress"><div class="track-progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="sound-panel">
+        <div class="sound-spec">
+          <div class="sound-spec-val">20Hz</div>
+          <div class="sound-spec-label">Low Freq</div>
+        </div>
+        <div class="sound-spec">
+          <div class="sound-spec-val">20kHz</div>
+          <div class="sound-spec-label">High Freq</div>
+        </div>
+        <div class="sound-spec">
+          <div class="sound-spec-val">108dB</div>
+          <div class="sound-spec-label">Max SPL</div>
+        </div>
+        <div class="sound-spec">
+          <div class="sound-spec-val">0.05%</div>
+          <div class="sound-spec-label">THD</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exp-text reveal reveal-delay-2">
+      <h2 class="exp-tagline">
+        YOUR WORLD.<br>
+        <span style="color:var(--accent)">YOUR SOUND.</span><br>
+        REDEFINED.
+      </h2>
+      <ul class="exp-features">
+        <li class="exp-feat">
+          <div class="exp-feat-icon">🎵</div>
+          <div>
+            <div class="exp-feat-title">Spatial Audio 3D</div>
+            <div class="exp-feat-desc">Immersive 360° soundstage. Feel music surround you with head-tracking spatial audio that adapts to your movement.</div>
+          </div>
+        </li>
+        <li class="exp-feat">
+          <div class="exp-feat-icon">🧠</div>
+          <div>
+            <div class="exp-feat-title">AI Smart EQ</div>
+            <div class="exp-feat-desc">On-device AI analyzes your music genre in real-time and auto-adjusts 10-band EQ for optimal listening in any scenario.</div>
+          </div>
+        </li>
+        <li class="exp-feat">
+          <div class="exp-feat-icon">🎙️</div>
+          <div>
+            <div class="exp-feat-title">ENC Voice Clear</div>
+            <div class="exp-feat-desc">Environmental Noise Cancellation with 4-mic array. Voice calls so clear, people think you're standing in a studio.</div>
+          </div>
+        </li>
+        <li class="exp-feat">
+          <div class="exp-feat-icon">⚡</div>
+          <div>
+            <div class="exp-feat-title">Zero-Lag Gaming Mode</div>
+            <div class="exp-feat-desc">Switch to gaming mode for sub-60ms latency. Dominate every match with audio that keeps up with your reflexes.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE 4: BUY ===================== -->
+<section class="page" id="buy">
+  <div class="buy-content">
+    <div class="product-card reveal">
+      <div class="product-card-img">
+        <img src="/mnt/user-data/uploads/1000018087.webp" alt="MAKPOWER Neckband">
+      </div>
+
+      <div class="product-name">MAKPOWER</div>
+      <div class="product-full-name">SONIC PRO X1</div>
+
+      <div class="color-options">
+        <div class="color-dot c1 active" onclick="selectColor(this)"></div>
+        <div class="color-dot c2" onclick="selectColor(this)"></div>
+        <div class="color-dot c3" onclick="selectColor(this)"></div>
+      </div>
+
+      <div class="price-wrap">
+        <div class="price-main">₹1,299</div>
+        <div class="price-old">₹2,999</div>
+        <div class="price-badge">57% OFF</div>
+      </div>
+
+      <button class="buy-btn">⚡ Buy Now — Free Shipping</button>
+      <button class="wishlist-btn">♡ Add to Wishlist</button>
+    </div>
+
+    <div class="buy-info reveal reveal-delay-2">
+      <div>
+        <h2 class="buy-headline">
+          PREMIUM<br>
+          AUDIO AT<br>
+          <span class="accent">ANY PRICE.</span>
+        </h2>
+        <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;line-height:1.7;margin-top:16px;max-width:420px">
+          Experience flagship-level audio without the flagship price tag. 
+          MAKPOWER delivers the impossible: audiophile quality for everyone.
+        </p>
+      </div>
+
+      <div class="guarantee-grid">
+        <div class="guarantee-item">
+          <div class="g-icon">🛡️</div>
+          <div>
+            <div class="g-title">2-Year Warranty</div>
+            <div class="g-desc">Full manufacturer coverage with free replacement</div>
+          </div>
+        </div>
+        <div class="guarantee-item">
+          <div class="g-icon">🔄</div>
+          <div>
+            <div class="g-title">30-Day Returns</div>
+            <div class="g-desc">No questions asked money-back guarantee</div>
+          </div>
+        </div>
+        <div class="guarantee-item">
+          <div class="g-icon">🚀</div>
+          <div>
+            <div class="g-title">Express Delivery</div>
+            <div class="g-desc">2-day shipping across India. Pan-India coverage</div>
+          </div>
+        </div>
+        <div class="guarantee-item">
+          <div class="g-icon">💳</div>
+          <div>
+            <div class="g-title">Easy EMI</div>
+            <div class="g-desc">0% interest on all major banks. No-cost EMI</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reviews-mini">
+        <div>
+          <div class="stars">★★★★★</div>
+          <div class="review-count">4.8/5 · 12,400+ Reviews</div>
+        </div>
+        <div class="review-quote">
+          "The best neckband I've ever owned. Sound quality rivals earphones 10x the price."
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">MAK<span>POWER</span></div>
+  <div class="footer-copy">© 2025 MAKPOWER Electronics. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">Support</a>
+    <a href="#">Warranty</a>
+    <a href="#">Privacy</a>
+  </div>
+</footer>
+
+<script>
+// ---- CURSOR ----
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('button, a, .feat-card, .sound-spec, .guarantee-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    cursor.style.background = 'rgba(0,212,255,0.6)';
+    ring.style.width = '60px'; ring.style.height = '60px';
+    ring.style.borderColor = 'rgba(0,212,255,0.4)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    cursor.style.background = 'var(--accent)';
+    ring.style.width = '40px'; ring.style.height = '40px';
+    ring.style.borderColor = 'rgba(0,212,255,0.5)';
+  });
+});
+
+// ---- NAVBAR SCROLL ----
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ---- SCROLL REVEAL ----
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ---- SPEC BARS ----
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.spec-bar-fill').forEach(bar => {
+        const w = bar.dataset.width;
+        bar.style.transform = `scaleX(${w})`;
+        bar.classList.add('animated');
+      });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.feat-card').forEach(c => barObserver.observe(c));
+
+// ---- 3D PRODUCT DRAG ----
+const prod = document.getElementById('productHero');
+let isDragging = false, startX = 0, startY = 0, rotY = 0, rotX = 0;
+
+prod.addEventListener('mousedown', e => {
+  isDragging = true; startX = e.clientX; startY = e.clientY;
+  prod.style.animation = 'none';
+  prod.style.transition = 'filter 0.3s';
+});
+document.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  rotY += dx * 0.5; rotX -= dy * 0.3;
+  prod.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+  prod.style.filter = `drop-shadow(0 20px 60px rgba(0,0,0,0.8)) drop-shadow(0 0 60px rgba(0,102,255,0.5))`;
+  startX = e.clientX; startY = e.clientY;
+});
+document.addEventListener('mouseup', () => {
+  if (!isDragging) return;
+  isDragging = false;
+  // Spring back slowly
+  const spring = setInterval(() => {
+    rotX *= 0.9; rotY *= 0.9;
+    prod.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+    if (Math.abs(rotX) < 0.5 && Math.abs(rotY) < 0.5) {
+      clearInterval(spring);
+      prod.style.transform = '';
+      prod.style.animation = 'productFloat 5s ease-in-out infinite';
+    }
+  }, 16);
+});
+
+// Touch drag support
+prod.addEventListener('touchstart', e => {
+  isDragging = true; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  prod.style.animation = 'none';
+}, {passive: true});
+document.addEventListener('touchmove', e => {
+  if (!isDragging) return;
+  const dx = e.touches[0].clientX - startX;
+  const dy = e.touches[0].clientY - startY;
+  rotY += dx * 0.5; rotX -= dy * 0.3;
+  prod.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+  startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+}, {passive: true});
+document.addEventListener('touchend', () => {
+  if (!isDragging) return;
+  isDragging = false;
+  prod.style.transform = '';
+  prod.style.animation = 'productFloat 5s ease-in-out infinite';
+});
+
+// ---- SCROLL 3D ROTATION ----
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const hero = document.getElementById('hero');
+  const heroH = hero.offsetHeight;
+  if (scrollY < heroH) {
+    const progress = scrollY / heroH;
+    const rotationY = progress * 180;
+    const scale = 1 - progress * 0.2;
+    if (!isDragging) {
+      prod.style.transform = `rotateY(${rotationY}deg) scale(${scale})`;
+      prod.style.animation = 'none';
+      if (scrollY === 0) {
+        prod.style.transform = '';
+        prod.style.animation = 'productFloat 5s ease-in-out infinite';
+      }
+    }
+  }
+}, { passive: true });
+
+// ---- FREQUENCY BARS ----
+const freqBars = document.getElementById('freqBars');
+const NUM_BARS = 48;
+const bars = [];
+for (let i = 0; i < NUM_BARS; i++) {
+  const b = document.createElement('div');
+  b.className = 'freq-bar';
+  const baseH = 10 + Math.random() * 20;
+  b.style.height = baseH + 'px';
+  b.style.animationDuration = (0.3 + Math.random() * 0.7) + 's';
+  b.style.animationDelay = (Math.random() * 0.5) + 's';
+  // Color gradient by position
+  const hue = 180 + (i / NUM_BARS) * 60;
+  b.style.background = `linear-gradient(180deg, hsl(${hue},100%,60%), hsl(${hue+20},80%,40%))`;
+  b.style.boxShadow = `0 0 6px hsla(${hue},100%,60%,0.5)`;
+  freqBars.appendChild(b);
+  bars.push({ el: b, base: baseH });
+}
+
+function animateBars() {
+  const t = Date.now() / 1000;
+  bars.forEach((bar, i) => {
+    const wave1 = Math.sin(t * 3 + i * 0.3) * 0.5 + 0.5;
+    const wave2 = Math.sin(t * 5 + i * 0.6) * 0.3 + 0.5;
+    const wave3 = Math.sin(t * 7.5 + i * 0.15) * 0.2 + 0.5;
+    const h = bar.base + (wave1 * 40 + wave2 * 20 + wave3 * 10);
+    bar.el.style.height = h + 'px';
+  });
+  requestAnimationFrame(animateBars);
+}
+animateBars();
+
+// ---- WAVEFORM CANVAS ----
+const canvas = document.getElementById('waveCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = canvas.offsetWidth * devicePixelRatio;
+  canvas.height = canvas.offsetHeight * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function drawWave() {
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  ctx.clearRect(0, 0, w, h);
+  const t = Date.now() / 1000;
+
+  // Multiple wave layers
+  const waves = [
+    { amp: 25, freq: 0.025, speed: 1.8, color: 'rgba(0,212,255,0.8)', lw: 2 },
+    { amp: 18, freq: 0.04, speed: 2.4, color: 'rgba(0,102,255,0.5)', lw: 1.5 },
+    { amp: 12, freq: 0.06, speed: 3.2, color: 'rgba(201,168,76,0.35)', lw: 1 },
+  ];
+
+  waves.forEach(wave => {
+    ctx.beginPath();
+    ctx.lineWidth = wave.lw;
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, 'transparent');
+    grad.addColorStop(0.1, wave.color);
+    grad.addColorStop(0.9, wave.color);
+    grad.addColorStop(1, 'transparent');
+    ctx.strokeStyle = grad;
+    ctx.shadowColor = wave.color;
+    ctx.shadowBlur = 8;
+
+    for (let x = 0; x <= w; x += 2) {
+      const phase1 = Math.sin(x * wave.freq + t * wave.speed);
+      const phase2 = Math.sin(x * wave.freq * 1.7 + t * wave.speed * 0.8 + 1);
+      const y = h / 2 + wave.amp * (phase1 + phase2 * 0.3);
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Fill below
+    ctx.lineTo(w, h); ctx.lineTo(0, h);
+    ctx.closePath();
+    const fillGrad = ctx.createLinearGradient(0, 0, 0, h);
+    fillGrad.addColorStop(0, wave.color.replace('0.8','0.08').replace('0.5','0.05').replace('0.35','0.03'));
+    fillGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = fillGrad;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(drawWave);
+}
+drawWave();
+
+// ---- COLOR SELECT ----
+function selectColor(el) {
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ---- PARALLAX on scroll ----
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  document.querySelectorAll('.hero-orb').forEach((orb, i) => {
+    orb.style.transform = `translateY(${scrollY * (i === 0 ? 0.3 : -0.2)}px)`;
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
